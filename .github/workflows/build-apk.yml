@@ -67,7 +67,11 @@ jobs:
         run: |
           set -euo pipefail
           SDKMANAGER="$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
-          yes | "$SDKMANAGER" --licenses
+          # Accept licenses. `yes` exits with a broken pipe once sdkmanager
+          # closes stdin, which would fail the step under `pipefail`, so the
+          # license line must never fail the step on its own; a real license
+          # problem still surfaces when the install below runs.
+          yes | "$SDKMANAGER" --licenses || true
           "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0" "ndk;28.2.13676358" "platform-tools"
 
       - name: Flutter pub get
